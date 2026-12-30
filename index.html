@@ -888,11 +888,44 @@
       root.querySelectorAll('.money-input').forEach(inp => {
         if (inp.dataset.moneyBound) return;
         inp.dataset.moneyBound = '1';
-        inp.addEventListener('input', () => {
-          const isNeg = inp.value.trim().startsWith('-');
-          const digits = inp.value.replace(/\D/g, '');
-          if (!digits) { inp.value = isNeg ? '-' : ''; return; }
-          inp.value = (isNeg ? '-' : '') + Number(digits).toLocaleString('en-US');
+        inp.setAttribute('autocomplete', 'off');
+        inp.setAttribute('spellcheck', 'false');
+        let composing = false;
+        inp.addEventListener('compositionstart', () => { composing = true; });
+        inp.addEventListener('compositionend', () => {
+          composing = false;
+          formatCarefully();
+        });
+        const formatCarefully = () => {
+          const raw = inp.value;
+          const isNeg = raw.trim().startsWith('-');
+          const caret = inp.selectionStart ?? raw.length;
+          // Count digits before cursor to restore exact caret position
+          const digitsBefore = raw.slice(0, caret).replace(/\D/g, '').length;
+          const digits = raw.replace(/\D/g, '');
+          if (!digits) {
+            inp.value = isNeg ? '-' : '';
+            return;
+          }
+          const formatted = (isNeg ? '-' : '') + Number(digits).toLocaleString('en-US');
+          if (formatted === raw) return;
+          inp.value = formatted;
+          // Restore caret after the same number of digits
+          let pos = isNeg ? 1 : 0;
+          let seen = 0;
+          while (pos < formatted.length && seen < digitsBefore) {
+            if (/\d/.test(formatted[pos])) seen++;
+            pos++;
+          }
+          try { inp.setSelectionRange(pos, pos); } catch (e) {}
+        };
+        inp.addEventListener('input', (e) => {
+          if (composing || e.isComposing) return;
+          formatCarefully();
+        });
+        inp.addEventListener('blur', () => {
+          composing = false;
+          formatCarefully();
         });
       });
     }
@@ -2592,7 +2625,7 @@
 
       // Lump Sum
       document.getElementById('chkApplyLump').addEventListener('change', e => { state.lumpSum.enabled = e.target.checked; saveState(); renderAll(); });
-      document.getElementById('inpLumpTotal').addEventListener('input', e => { state.lumpSum.totalAmount = Math.max(0, parseNum(e.target.value)); saveState(); renderAll(); });
+      document.getElementById('inpLumpTotal').addEventListener('change', e => { state.lumpSum.totalAmount = Math.max(0, parseNum(e.target.value)); saveState(); renderAll(); });
       document.getElementById('inpLumpTotal').addEventListener('blur', e => { e.target.value = fmtMoneyInputVal(state.lumpSum.totalAmount); });
       document.getElementById('selLumpSource').addEventListener('change', e => { state.lumpSum.source = e.target.value; saveState(); renderAll(); });
       document.getElementById('selLumpSourceAsset').addEventListener('change', e => { state.lumpSum.sourceAssetId = e.target.value; saveState(); renderAll(); });
