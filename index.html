@@ -239,6 +239,9 @@
         <!-- Category Filter Pills -->
         <div id="assetFilterPills" class="flex flex-wrap items-center gap-2"></div>
 
+        <!-- Category Sub-Summary Strip (shown when filtering a specific category) -->
+        <div id="assetCategorySummary" class="hidden"></div>
+
         <!-- Stacked Asset Cards -->
         <div id="assetCardsList" class="space-y-3"></div>
       </div>
@@ -275,68 +278,64 @@
       </div>
     </section>
 
-    <!-- TAB 3: LUMP SUM STAGING -->
+    <!-- TAB 3: INDEPENDENT SCENARIO A vs B COMPARISON -->
     <section id="tab-lumpsum" class="hidden space-y-5">
       <div class="card p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold">Giả định phân bổ vốn có sẵn</h2>
-            <p class="text-xs" style="color: var(--text-muted);">Ví dụ đang có 200 triệu chưa biết rót vào đâu: chia vào tài sản hiện hữu, tạo sản phẩm mới, hoặc trả bớt gốc nợ.</p>
+            <h2 class="text-base sm:text-lg font-bold">So sánh phân bổ vốn có sẵn (Độc lập với sổ đang chạy)</h2>
+            <p class="text-xs" style="color: var(--text-muted);">Nhập số tiền đang có để thử 2 kịch bản A & B, xem chênh lệch tiền lãi qua từng cột mốc và đánh đổi giữa Lợi nhuận – Thanh khoản.</p>
           </div>
-          <label class="inline-flex items-center gap-2.5 px-3 py-2 rounded-xl subtle-box cursor-pointer select-none">
-            <input id="chkApplyLump" type="checkbox" class="rounded accent-indigo-500 w-4 h-4" />
-            <span class="text-xs sm:text-sm font-semibold">Áp dụng vào mô phỏng</span>
-          </label>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl subtle-box">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl subtle-box">
           <div>
-            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Tổng vốn có sẵn (VNĐ)</label>
-            <input id="inpLumpTotal" type="text" inputmode="numeric" class="money-input w-full px-3 py-2 rounded-xl border text-sm font-semibold num-tabular bg-transparent" style="border-color: var(--border-color);" />
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Số tiền cần phân bổ (VNĐ)</label>
+            <input id="inpLumpTotal" type="text" inputmode="numeric" class="money-input w-full px-3 py-2 rounded-xl border text-sm font-bold num-tabular bg-transparent" style="border-color: var(--border-color);" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Nguồn tiền</label>
-            <select id="selLumpSource" class="w-full px-3 py-2 rounded-xl border text-sm bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
-              <option value="from_cash">Trích từ Tiền mặt hiện có (không cộng trùng)</option>
-              <option value="new_money">Tiền mới giả định cộng thêm vào danh mục</option>
-            </select>
-          </div>
-          <div id="lumpSourceAssetWrap">
-            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Trích từ tài khoản Tiền mặt</label>
-            <select id="selLumpSourceAsset" class="w-full px-3 py-2 rounded-xl border text-sm bg-white dark:bg-slate-900" style="border-color: var(--border-color);"></select>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-muted);">Lãi suất tạm cho tiền đang chờ giải ngân DCA (%/năm)</label>
+            <input id="inpLumpWaitRate" type="number" min="0" max="15" step="0.1" class="w-full px-3 py-2 rounded-xl border text-sm font-semibold num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
           </div>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between text-xs gap-2">
-            <span>Đã phân bổ: <strong id="lblLumpAllocated" class="num-tabular text-emerald-400">0 ₫</strong></span>
-            <span>Còn lại chưa phân bổ: <strong id="lblLumpRemaining" class="num-tabular">0 ₫</strong></span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div id="barLumpProgress" class="h-full bg-indigo-500 transition-all duration-200" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <h3 class="text-sm font-bold">Các khoản phân bổ</h3>
-          <button id="btnAddLumpItem" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
-            <i data-lucide="plus" class="w-4 h-4"></i> Thêm dòng phân bổ
-          </button>
-        </div>
-        <div id="lumpItemsContainer" class="space-y-2.5"></div>
       </div>
 
-      <div class="card p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold">So sánh tác động: Trước vs Sau phân bổ</h3>
-            <p class="text-xs" style="color: var(--text-muted);">Đường nét đứt: giữ nguyên hiện trạng · Đường liền: sau khi giải ngân theo kế hoạch trên</p>
+      <!-- Two Scenarios Side by Side -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4" id="scenariosGrid"></div>
+
+      <!-- Charts Row: Growth Line Chart + Liquidity-Return Scatter Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="card p-4 sm:p-5 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold">Biểu đồ tăng trưởng A vs B</h3>
+              <p class="text-xs" style="color: var(--text-muted);">So sánh tổng giá trị theo các mốc 3 tháng → 5 năm</p>
+            </div>
           </div>
-          <div id="lumpDeltaBadge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 num-tabular"></div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartLumpCompare"></canvas>
+          </div>
         </div>
-        <div class="relative h-72 w-full">
-          <canvas id="chartLumpCompare"></canvas>
+
+        <div class="card p-4 sm:p-5 lg:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-sm sm:text-base font-bold">Bản đồ Thanh khoản – Lợi nhuận</h3>
+            <p class="text-xs" style="color: var(--text-muted);">Càng lên trên lãi càng cao · Càng sang phải càng dễ rút tiền</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chartLiquidityScatter"></canvas>
+          </div>
+          <div id="liquiditySummaryLine" class="mt-3 text-xs space-y-1"></div>
         </div>
+      </div>
+
+      <!-- Milestones Table (3T, 6T, 1N, 2N, 3N, 5N) -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold">Bảng đối chiếu lợi nhuận theo cột mốc</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Tổng tiền nhận về và tiền lãi ròng (+X ₫) ở từng mốc thời gian</p>
+        </div>
+        <div id="lumpMilestoneTable" class="overflow-x-auto table-scroll"></div>
       </div>
     </section>
 
@@ -483,10 +482,7 @@
               <h2 class="text-sm sm:text-base font-bold">Dự phóng Tài sản ròng</h2>
               <p class="text-xs" style="color: var(--text-muted);">Tiền vào sau chỉ sinh lời kể từ sau tháng tiền vào</p>
             </div>
-            <label class="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
-              <input id="chkCompareLump" type="checkbox" class="rounded accent-indigo-500 w-4 h-4" />
-              <span>So sánh Trước / Sau vốn có sẵn</span>
-            </label>
+            <span class="text-[11px] px-2.5 py-1 rounded-full subtle-box" style="color: var(--text-muted);">Dựa trên tài sản hiện tại & hũ dòng tiền</span>
           </div>
           <div class="relative h-72 sm:h-80 w-full">
             <canvas id="chartNetWorth"></canvas>
@@ -691,6 +687,9 @@
             id: 'a_bond1',
             name: 'Trái phiếu doanh nghiệp hạng A',
             categoryId: 'bond',
+            quantity: 200,
+            avgBuyPrice: 1000000,
+            currentPrice: 1000000,
             balance: 200000000,
             costBasis: 200000000,
             rate: 10.0,
@@ -728,6 +727,9 @@
             id: 'a_stock1',
             name: 'Danh mục cổ phiếu dài hạn',
             categoryId: 'stock',
+            quantity: 5000,
+            avgBuyPrice: 28000,
+            currentPrice: 33000,
             balance: 165000000,
             costBasis: 140000000,
             rate: 0,
@@ -779,14 +781,27 @@
           }
         ],
         lumpSum: {
-          enabled: true,
           totalAmount: 200000000,
-          source: 'from_cash',
-          sourceAssetId: 'a_cash',
-          items: [
-            { id: 'ls_1', targetType: 'asset', targetId: 'a_sfund', amount: 80000000, mode: 'dca', startMonth: 1, dcaMonths: 4 },
-            { id: 'ls_2', targetType: 'asset', targetId: 'a_dep1', amount: 70000000, mode: 'once', startMonth: 1, dcaMonths: 1 },
-            { id: 'ls_3', targetType: 'debt', targetId: 'd_car', amount: 50000000, mode: 'once', startMonth: 1, dcaMonths: 1 }
+          waitCashRate: 0.5,
+          scenarios: [
+            {
+              id: 'sc_a',
+              name: 'Kịch bản A: Vàng + CCTG',
+              color: '#6366f1',
+              items: [
+                { id: 'sa_1', categoryId: 'gold', label: 'Vàng nhẫn', amount: 100000000, rate: 8.0, lockMonths: 0, mode: 'once', dcaMonths: 1 },
+                { id: 'sa_2', categoryId: 'cd', label: 'CCTG 6 tháng', amount: 100000000, rate: 6.4, lockMonths: 6, mode: 'once', dcaMonths: 1 }
+              ]
+            },
+            {
+              id: 'sc_b',
+              name: 'Kịch bản B: Tăng trưởng (CCQ + Tiền gửi)',
+              color: '#10b981',
+              items: [
+                { id: 'sb_1', categoryId: 'stock_fund', label: 'CCQ Cổ phiếu', amount: 120000000, rate: 11.5, lockMonths: 0, mode: 'dca', dcaMonths: 4 },
+                { id: 'sb_2', categoryId: 'deposit', label: 'Tiền gửi 12T', amount: 80000000, rate: 5.8, lockMonths: 12, mode: 'once', dcaMonths: 1 }
+              ]
+            }
           ]
         },
         incomes: [
@@ -833,7 +848,14 @@
           { id: 'a_cash', name: 'Tiền mặt', categoryId: 'cash', balance: 0, costBasis: 0, rate: 0.5, payoutType: 'compound_monthly', isBuffer: true, note: 'Tài khoản tiền mặt chính' }
         ],
         debts: [],
-        lumpSum: { enabled: false, totalAmount: 0, source: 'from_cash', sourceAssetId: 'a_cash', items: [] },
+        lumpSum: {
+          totalAmount: 200000000,
+          waitCashRate: 0.5,
+          scenarios: [
+            { id: 'sc_a', name: 'Kịch bản A', color: '#6366f1', items: [] },
+            { id: 'sc_b', name: 'Kịch bản B', color: '#10b981', items: [] }
+          ]
+        },
         incomes: [{ id: 'inc_1', name: 'Lương chính', amount: 0 }],
         jars: [],
         occasions: [],
@@ -1017,7 +1039,89 @@
     let assetSearchQuery = '';
     let assetSortBy = 'value_desc';
     let matFilter = 'all';
-    let charts = { allocation: null, netWorth: null, lumpCompare: null };
+    let charts = { allocation: null, netWorth: null, lumpCompare: null, liquidityScatter: null };
+
+    function ensureLumpScenarios() {
+      if (!state.lumpSum || !Array.isArray(state.lumpSum.scenarios) || state.lumpSum.scenarios.length < 2) {
+        state.lumpSum = {
+          totalAmount: Number(state.lumpSum?.totalAmount) || 200000000,
+          waitCashRate: 0.5,
+          scenarios: [
+            { id: 'sc_a', name: 'Kịch bản A: An toàn', color: '#6366f1', items: [] },
+            { id: 'sc_b', name: 'Kịch bản B: Tăng trưởng', color: '#10b981', items: [] }
+          ]
+        };
+      }
+    }
+
+    function calcScenarioTimeline(scenario, totalX, waitRateAnnual) {
+      const waitMonthly = Math.pow(1 + (Number(waitRateAnnual) || 0) / 100, 1 / 12) - 1;
+      const items = (scenario.items || []).map(it => ({
+        amount: Math.max(0, Number(it.amount) || 0),
+        rate: Number(it.rate) || 0,
+        lockMonths: Math.max(0, Number(it.lockMonths) || 0),
+        mode: it.mode === 'dca' ? 'dca' : 'once',
+        dcaMonths: Math.max(1, Number(it.dcaMonths) || 1),
+        investedVal: 0,
+        waitingCash: 0
+      }));
+      let allocated = 0;
+      items.forEach(it => {
+        allocated += it.amount;
+        if (it.mode === 'once') {
+          it.investedVal = it.amount;
+          it.waitingCash = 0;
+        } else {
+          it.investedVal = 0;
+          it.waitingCash = it.amount;
+        }
+      });
+      let unallocatedCash = Math.max(0, totalX - allocated);
+
+      const maxMonths = 60;
+      const monthlyTotals = [totalX];
+      for (let m = 1; m <= maxMonths; m++) {
+        unallocatedCash *= (1 + waitMonthly);
+        let sum = unallocatedCash;
+        items.forEach(it => {
+          const rM = Math.pow(1 + it.rate / 100, 1 / 12) - 1;
+          it.investedVal *= (1 + rM);
+          it.waitingCash *= (1 + waitMonthly);
+          if (it.mode === 'dca' && m <= it.dcaMonths) {
+            const slice = it.amount / it.dcaMonths;
+            const move = Math.min(it.waitingCash, slice);
+            it.waitingCash -= move;
+            it.investedVal += move;
+          }
+          sum += it.investedVal + it.waitingCash;
+        });
+        monthlyTotals.push(sum);
+      }
+
+      // Liquidity score (0..100) weighted by amount
+      const scoreForLock = (lm) => {
+        if (lm <= 0) return 100;
+        if (lm <= 3) return 75;
+        if (lm <= 6) return 55;
+        if (lm <= 12) return 35;
+        return 15;
+      };
+      const weightTotal = Math.max(totalX, allocated, 1);
+      let liqWeighted = unallocatedCash > 0 ? Math.max(0, totalX - allocated) * 100 : 0;
+      let rateWeighted = Math.max(0, totalX - allocated) * (Number(waitRateAnnual) || 0);
+      items.forEach(it => {
+        liqWeighted += it.amount * scoreForLock(it.lockMonths);
+        rateWeighted += it.amount * it.rate;
+      });
+
+      return {
+        monthlyTotals,
+        allocated,
+        remaining: totalX - allocated,
+        liquidityScore: Math.round(liqWeighted / weightTotal),
+        avgReturn: rateWeighted / weightTotal
+      };
+    }
 
     // ---- Theme ----
     function initTheme() {
@@ -1157,21 +1261,7 @@
       let currentBaseIncome = getTotalBaseIncome();
       let activeJars = state.jars.map(j => ({ ...j, active: true }));
 
-      function getLumpDisbursements(m) {
-        if (!includeLumpSum || !state.lumpSum.enabled) return [];
-        const out = [];
-        state.lumpSum.items.forEach(item => {
-          const amt = Number(item.amount) || 0;
-          if (amt <= 0 || !item.targetId) return;
-          const start = Math.max(1, Number(item.startMonth) || 1);
-          if (item.mode === 'once') { if (m === start) out.push({ ...item, slice: amt }); }
-          else {
-            const dcaN = Math.max(1, Number(item.dcaMonths) || 1);
-            if (m >= start && m < start + dcaN) out.push({ ...item, slice: amt / dcaN });
-          }
-        });
-        return out;
-      }
+      function getLumpDisbursements() { return []; }
 
       const snapshots = [];
       const maturityEvents = [];
@@ -1491,6 +1581,46 @@
       }).join('');
       pillsEl.innerHTML = allBtn + catBtns;
 
+      // Category Sub-Summary Strip when a specific category pill is selected
+      const sumStrip = document.getElementById('assetCategorySummary');
+      if (assetFilterCat === 'all') {
+        sumStrip.classList.add('hidden');
+      } else {
+        const catObj = getCategory(assetFilterCat);
+        const catAssets = state.assets.filter(a => a.categoryId === assetFilterCat);
+        let sumVal = 0, sumCost = 0, sumProjInt = 0, sumProfit = 0;
+        catAssets.forEach(a => {
+          const info = getAssetInterestInfo(a);
+          if (info) {
+            sumVal += info.currentValueDisplayed;
+            sumCost += Number(a.balance) || 0;
+            sumProjInt += info.totalProjectedInterest;
+            sumProfit += info.accruedToToday;
+          } else if (catObj.group === 'growth') {
+            sumVal += Number(a.balance) || 0;
+            sumCost += Number(a.costBasis) || 0;
+            sumProfit += (Number(a.balance) || 0) - (Number(a.costBasis) || 0);
+          } else {
+            sumVal += Number(a.balance) || 0;
+            sumCost += Number(a.balance) || 0;
+          }
+        });
+        const pct = sumCost > 0 ? (sumProfit / sumCost * 100) : 0;
+        sumStrip.className = 'p-3.5 rounded-xl subtle-box flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm';
+        sumStrip.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color:${esc(catObj.color)};"></span>
+            <span class="font-bold">Tổng nhóm ${esc(catObj.name)} (${catAssets.length} khoản)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 num-tabular">
+            <span>Tổng giá trị: <strong style="color: var(--text-main);">${fmtVND(sumVal)}</strong></span>
+            <span>${catObj.group === 'growth' ? 'Tổng giá vốn' : 'Tổng gốc'}: <strong>${fmtVND(sumCost)}</strong></span>
+            ${catObj.group !== 'cash' ? `<span>Lãi/Lỗ hiện tại: <strong class="${sumProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtVND(sumProfit, true)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</strong></span>` : ''}
+            ${(catObj.group === 'term_deposit' || catObj.group === 'bond') ? `<span>Lãi dự kiến cả kỳ: <strong class="text-indigo-400">+${fmtVND(sumProjInt)}</strong></span>` : ''}
+          </div>
+        `;
+      }
+
       // Filter & sort assets
       const q = assetSearchQuery.trim().toLowerCase();
       let list = state.assets.filter(a => {
@@ -1535,12 +1665,19 @@
             const projLbl = info.isUpfront ? 'Lãi nhận đầu kỳ:' : 'Dự kiến nhận:';
             const projVal = info.isUpfront ? fmtVND(info.totalProjectedInterest) : fmtVND(info.totalAtMaturity);
 
+            const qtyPart = (cat.group === 'bond' && Number(a.quantity) > 0)
+              ? `<span>SL: <strong class="num-tabular" style="color: var(--text-main);">${fmtMoneyInputVal(a.quantity)}</strong> · Giá TB: <strong class="num-tabular">${fmtVND(a.avgBuyPrice || 0)}</strong> · Giá HT: <strong class="num-tabular">${fmtVND(a.currentPrice || 0)}</strong></span>`
+              : `<span>${cat.group === 'bond' ? 'Mệnh giá' : 'Gốc'}: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(a.balance)}</strong></span>`;
+            const settleBtn = info.daysLeft < 0
+              ? `<button data-settle-asset="${esc(a.id)}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">Chuyển về Tiền mặt (+${fmtShortVND(info.isUpfront ? a.balance : info.totalAtMaturity)})</button>`
+              : '';
             metaHtml = `
-              <span>${cat.group === 'bond' ? 'Mệnh giá' : 'Gốc'}: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(a.balance)}</strong></span>
+              ${qtyPart}
               <span>Lãi suất: <strong class="text-emerald-400 num-tabular">${esc(rateTxt)}</strong></span>
               <span>Đáo hạn: <strong class="num-tabular" style="color: var(--text-main);">${fmtDateVN(info.matStr)}</strong></span>
               <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${daysCls}">${daysText}</span>
               <span>${projLbl} <strong class="text-indigo-400 num-tabular">${projVal}</strong></span>
+              ${settleBtn}
             `;
             rightSub = info.isUpfront
               ? `<div class="text-xs font-medium text-emerald-400 num-tabular">Đã nhận đầu kỳ +${fmtVND(info.accruedToToday)}</div>`
@@ -1549,10 +1686,19 @@
             const cost = Number(a.costBasis) || 0;
             const pnl = rightVal - cost;
             const pct = cost > 0 ? (pnl / cost * 100) : 0;
-            metaHtml = `
-              <span>Giá vốn mua: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(cost)}</strong></span>
-              <span>Theo dõi theo giá thị trường</span>
-            `;
+            if (cat.id === 'stock' && Number(a.quantity) > 0) {
+              metaHtml = `
+                <span>Số lượng: <strong class="num-tabular" style="color: var(--text-main);">${fmtMoneyInputVal(a.quantity)} CP</strong></span>
+                <span>Giá mua TB: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(a.avgBuyPrice || 0)}</strong></span>
+                <span>Giá hiện tại: <strong class="num-tabular text-indigo-400">${fmtVND(a.currentPrice || 0)}</strong></span>
+                <span>Vốn: <strong class="num-tabular">${fmtVND(cost)}</strong></span>
+              `;
+            } else {
+              metaHtml = `
+                <span>Giá vốn mua: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(cost)}</strong></span>
+                <span>Theo dõi theo giá thị trường</span>
+              `;
+            }
             if (cost > 0) {
               rightSub = `<div class="text-xs font-medium num-tabular ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtVND(pnl, true)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</div>`;
             }
@@ -1673,93 +1819,149 @@
       `).join('');
     }
 
-    // ---- TAB 3: Lump Sum Staging ----
-    function renderLumpSum(simWith, simWithout) {
-      document.getElementById('chkApplyLump').checked = !!state.lumpSum.enabled;
+    // ---- TAB 3: Independent A vs B Scenario Comparison ----
+    function renderLumpSum() {
+      ensureLumpScenarios();
+      const totalX = Math.max(0, Number(state.lumpSum.totalAmount) || 0);
+      const waitRate = Number(state.lumpSum.waitCashRate ?? 0.5);
       const inpTotal = document.getElementById('inpLumpTotal');
-      if (document.activeElement !== inpTotal) inpTotal.value = fmtMoneyInputVal(state.lumpSum.totalAmount);
-      document.getElementById('selLumpSource').value = state.lumpSum.source || 'from_cash';
+      const inpWait = document.getElementById('inpLumpWaitRate');
+      if (document.activeElement !== inpTotal) inpTotal.value = fmtMoneyInputVal(totalX);
+      if (document.activeElement !== inpWait) inpWait.value = waitRate;
 
-      const cashAssets = state.assets.filter(a => getCategory(a.categoryId).group === 'cash');
-      document.getElementById('selLumpSourceAsset').innerHTML = (cashAssets.length ? cashAssets : state.assets).map(a =>
-        `<option value="${esc(a.id)}" ${a.id === state.lumpSum.sourceAssetId ? 'selected' : ''}>${esc(a.name)} (${fmtShortVND(a.balance)})</option>`
-      ).join('');
-      document.getElementById('lumpSourceAssetWrap').classList.toggle('hidden', state.lumpSum.source !== 'from_cash');
+      const scA = state.lumpSum.scenarios[0];
+      const scB = state.lumpSum.scenarios[1];
+      const resA = calcScenarioTimeline(scA, totalX, waitRate);
+      const resB = calcScenarioTimeline(scB, totalX, waitRate);
+      window._lastLumpCalc = { resA, resB, scA, scB, totalX };
 
-      const total = Math.max(0, Number(state.lumpSum.totalAmount) || 0);
-      const allocated = state.lumpSum.items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
-      const remaining = total - allocated;
-      document.getElementById('lblLumpAllocated').textContent = fmtVND(allocated);
-      const remEl = document.getElementById('lblLumpRemaining');
-      remEl.textContent = fmtVND(remaining);
-      remEl.className = `num-tabular font-bold ${remaining < 0 ? 'text-rose-400' : (remaining === 0 ? 'text-emerald-400' : 'text-amber-400')}`;
-      const bar = document.getElementById('barLumpProgress');
-      bar.style.width = `${total > 0 ? Math.min(100, allocated / total * 100) : 0}%`;
-      bar.className = `h-full transition-all duration-200 ${remaining < 0 ? 'bg-rose-500' : 'bg-indigo-500'}`;
+      const grid = document.getElementById('scenariosGrid');
+      grid.innerHTML = [scA, scB].map((sc, sIdx) => {
+        const res = sIdx === 0 ? resA : resB;
+        const pctAlloc = totalX > 0 ? Math.min(100, res.allocated / totalX * 100) : 0;
+        const remCls = res.remaining < 0 ? 'text-rose-400' : (res.remaining === 0 ? 'text-emerald-400' : 'text-amber-400');
+        return `
+          <div class="card p-4 sm:p-5 space-y-3" style="border-top: 3px solid ${esc(sc.color)};">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background-color:${esc(sc.color)};"></span>
+                <input data-sc-name="${sIdx}" type="text" value="${esc(sc.name)}" class="w-full bg-transparent text-sm sm:text-base font-bold focus:outline-none truncate" />
+              </div>
+              <button data-sc-add="${sIdx}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">+ Thêm dòng</button>
+            </div>
 
-      const container = document.getElementById('lumpItemsContainer');
-      if (state.lumpSum.items.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-xs subtle-box rounded-xl" style="color: var(--text-muted);">Chưa có dòng phân bổ nào. Bấm "Thêm dòng phân bổ" để bắt đầu chia vốn.</div>`;
-      } else {
-        container.innerHTML = state.lumpSum.items.map(item => {
-          const pct = total > 0 ? ((Number(item.amount) || 0) / total * 100).toFixed(1) : '0.0';
-          const targetOptions = item.targetType === 'debt'
-            ? state.debts.map(d => `<option value="${esc(d.id)}" ${d.id === item.targetId ? 'selected' : ''}>${esc(d.name)} (còn ${fmtShortVND(d.principal)})</option>`).join('')
-            : state.assets.map(a => `<option value="${esc(a.id)}" ${a.id === item.targetId ? 'selected' : ''}>${esc(a.name)}</option>`).join('')
-              + `<option value="__new_asset__">+ Tạo sản phẩm / tài sản mới…</option>`;
-          return `
-            <div class="p-3.5 rounded-xl subtle-box grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-              <div class="md:col-span-2">
-                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Mục đích</label>
-                <select data-ls-field="targetType" data-ls-id="${esc(item.id)}" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
-                  <option value="asset" ${item.targetType === 'asset' ? 'selected' : ''}>Đầu tư / Gửi</option>
-                  <option value="debt" ${item.targetType === 'debt' ? 'selected' : ''} ${state.debts.length === 0 ? 'disabled' : ''}>Trả bớt nợ</option>
-                </select>
+            <div class="space-y-1 text-xs">
+              <div class="flex justify-between">
+                <span style="color: var(--text-muted);">Đã chia: <strong class="num-tabular" style="color: var(--text-main);">${fmtVND(res.allocated)}</strong></span>
+                <span style="color: var(--text-muted);">Còn lại: <strong class="num-tabular ${remCls}">${fmtVND(res.remaining)}</strong></span>
               </div>
-              <div class="md:col-span-3">
-                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Đích đến</label>
-                <select data-ls-field="targetId" data-ls-id="${esc(item.id)}" class="w-full px-2.5 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
-                  ${targetOptions}
-                </select>
-              </div>
-              <div class="md:col-span-2">
-                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Số tiền (VNĐ)</label>
-                <input data-ls-field="amount" data-ls-id="${esc(item.id)}" type="text" inputmode="numeric" value="${fmtMoneyInputVal(item.amount)}" class="money-input w-full px-2.5 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
-              </div>
-              <div class="md:col-span-1">
-                <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Tỷ lệ %</label>
-                <input data-ls-field="percent" data-ls-id="${esc(item.id)}" type="number" min="0" max="100" step="1" value="${pct}" class="w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
-              </div>
-              <div class="md:col-span-3 flex items-end gap-1.5">
-                <div class="flex-1">
-                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Giải ngân</label>
-                  <select data-ls-field="mode" data-ls-id="${esc(item.id)}" class="w-full px-2 py-1.5 rounded-lg border text-xs bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
-                    <option value="once" ${item.mode === 'once' ? 'selected' : ''}>Giải ngân toàn bộ</option>
-                    <option value="dca" ${item.mode === 'dca' ? 'selected' : ''}>Chia đều (DCA)</option>
-                  </select>
-                </div>
-                <div class="w-20">
-                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Sau (tháng)</label>
-                  <input data-ls-field="startMonth" data-ls-id="${esc(item.id)}" type="number" min="1" max="240" value="${item.startMonth || 1}" class="w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
-                </div>
-                ${item.mode === 'dca' ? `
-                <div class="w-20">
-                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Chia (tháng)</label>
-                  <input data-ls-field="dcaMonths" data-ls-id="${esc(item.id)}" type="number" min="2" max="60" value="${item.dcaMonths || 4}" class="w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
-                </div>` : ''}
-              </div>
-              <div class="md:col-span-1 flex justify-end">
-                <button data-del-ls="${esc(item.id)}" class="p-2 rounded-lg text-rose-400 hover:bg-rose-500/20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full transition-all" style="width:${pctAlloc}%; background-color:${res.remaining < 0 ? '#f43f5e' : sc.color};"></div>
               </div>
             </div>
-          `;
-        }).join('');
-      }
-      attachMoneyFormatting(container);
 
-      const endWith = state.settings.realValue ? simWith.finalSnapshot.realNetWorth : simWith.finalSnapshot.netWorth;
-      const endWithout = state.settings.realValue ? simWithout.finalSnapshot.realNetWorth : simWithout.finalSnapshot.netWorth;
-      document.getElementById('lumpDeltaBadge').textContent = `Chênh lệch sau ${state.settings.horizonYears} năm: ${fmtVND(endWith - endWithout, true)}`;
+            <div class="space-y-2">
+              ${sc.items.length === 0 ? `<div class="text-center py-4 text-xs subtle-box rounded-xl" style="color: var(--text-muted);">Chưa có sản phẩm nào. Bấm "+ Thêm dòng".</div>` : sc.items.map(it => {
+                const pct = totalX > 0 ? ((Number(it.amount) || 0) / totalX * 100).toFixed(1) : '0.0';
+                return `
+                  <div class="p-3 rounded-xl subtle-box space-y-2 text-xs">
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                      <div class="col-span-5">
+                        <select data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="categoryId" class="w-full px-2 py-1.5 rounded-lg border bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
+                          ${state.categories.map(c => `<option value="${esc(c.id)}" ${c.id === it.categoryId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                          <option value="__new_cat__">+ Tự tạo loại sản phẩm…</option>
+                        </select>
+                      </div>
+                      <div class="col-span-4">
+                        <input data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="amount" type="text" inputmode="numeric" value="${fmtMoneyInputVal(it.amount)}" class="money-input w-full px-2 py-1.5 rounded-lg border text-right font-semibold num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                      </div>
+                      <div class="col-span-2 flex items-center gap-0.5">
+                        <input data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="percent" type="number" min="0" max="100" step="1" value="${pct}" class="w-full px-1.5 py-1.5 rounded-lg border text-right num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                        <span>%</span>
+                      </div>
+                      <div class="col-span-1 flex justify-end">
+                        <button data-sc-del="${sIdx}" data-it-id="${esc(it.id)}" class="p-1 text-rose-400 hover:bg-rose-500/20 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                      <div class="col-span-3">
+                        <label class="block text-[10px]" style="color: var(--text-muted);">Kỳ vọng (%/năm)</label>
+                        <input data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="rate" type="number" step="0.1" value="${it.rate}" class="w-full px-2 py-1 rounded-lg border text-right font-semibold num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                      </div>
+                      <div class="col-span-3">
+                        <label class="block text-[10px]" style="color: var(--text-muted);">Khóa vốn (tháng)</label>
+                        <input data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="lockMonths" type="number" min="0" max="120" value="${it.lockMonths ?? 0}" class="w-full px-2 py-1 rounded-lg border text-right num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                      </div>
+                      <div class="col-span-3">
+                        <label class="block text-[10px]" style="color: var(--text-muted);">Giải ngân</label>
+                        <select data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="mode" class="w-full px-1.5 py-1 rounded-lg border bg-white dark:bg-slate-900" style="border-color: var(--border-color);">
+                          <option value="once" ${it.mode !== 'dca' ? 'selected' : ''}>Toàn bộ</option>
+                          <option value="dca" ${it.mode === 'dca' ? 'selected' : ''}>DCA dần</option>
+                        </select>
+                      </div>
+                      <div class="col-span-3 ${it.mode === 'dca' ? '' : 'opacity-40'}">
+                        <label class="block text-[10px]" style="color: var(--text-muted);">Chia (tháng)</label>
+                        <input data-sc-idx="${sIdx}" data-it-id="${esc(it.id)}" data-it-field="dcaMonths" type="number" min="2" max="60" value="${it.dcaMonths || 4}" ${it.mode === 'dca' ? '' : 'disabled'} class="w-full px-2 py-1 rounded-lg border text-right num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs" style="border-color: var(--border-color);">
+              <span>Lãi TB kỳ vọng: <strong class="text-emerald-400 num-tabular">${res.avgReturn.toFixed(2)}%/năm</strong></span>
+              <span>Điểm thanh khoản: <strong class="num-tabular" style="color:${esc(sc.color)};">${res.liquidityScore}/100</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      attachMoneyFormatting(grid);
+
+      // Liquidity summary lines
+      document.getElementById('liquiditySummaryLine').innerHTML = `
+        <div class="flex justify-between"><span style="color:${esc(scA.color)};">● ${esc(scA.name)}</span><span class="num-tabular">Thanh khoản <strong>${resA.liquidityScore}/100</strong> · Lãi <strong>${resA.avgReturn.toFixed(1)}%/năm</strong></span></div>
+        <div class="flex justify-between"><span style="color:${esc(scB.color)};">● ${esc(scB.name)}</span><span class="num-tabular">Thanh khoản <strong>${resB.liquidityScore}/100</strong> · Lãi <strong>${resB.avgReturn.toFixed(1)}%/năm</strong></span></div>
+      `;
+
+      // Milestone comparison table
+      const milestones = [
+        { m: 3, label: '3 tháng' },
+        { m: 6, label: '6 tháng' },
+        { m: 12, label: '1 năm' },
+        { m: 24, label: '2 năm' },
+        { m: 36, label: '3 năm' },
+        { m: 60, label: '5 năm' }
+      ];
+      document.getElementById('lumpMilestoneTable').innerHTML = `
+        <table class="w-full text-xs text-right border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="border-b" style="border-color: var(--border-color); color: var(--text-muted);">
+              <th class="text-left py-2.5 pr-3">Mốc thời gian</th>
+              <th class="py-2.5 px-2">${esc(scA.name)} (Tổng / Lãi)</th>
+              <th class="py-2.5 px-2">${esc(scB.name)} (Tổng / Lãi)</th>
+              <th class="py-2.5 pl-2">Chênh lệch</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y num-tabular" style="border-color: var(--border-color);">
+            ${milestones.map(ms => {
+              const vA = resA.monthlyTotals[ms.m] ?? totalX;
+              const vB = resB.monthlyTotals[ms.m] ?? totalX;
+              const pA = vA - totalX, pB = vB - totalX;
+              const diff = vB - vA;
+              const winner = Math.abs(diff) < 1000 ? 'Bằng nhau' : (diff > 0 ? `B hơn +${fmtShortVND(diff)}` : `A hơn +${fmtShortVND(-diff)}`);
+              return `
+                <tr class="hover:bg-indigo-500/5">
+                  <td class="text-left py-2.5 pr-3 font-semibold">${ms.label}</td>
+                  <td class="py-2.5 px-2"><span class="font-bold">${fmtVND(vA)}</span> <span class="text-emerald-400">(+${fmtShortVND(pA)})</span></td>
+                  <td class="py-2.5 px-2"><span class="font-bold">${fmtVND(vB)}</span> <span class="text-emerald-400">(+${fmtShortVND(pB)})</span></td>
+                  <td class="py-2.5 pl-2 font-semibold ${diff > 0 ? 'text-emerald-400' : (diff < 0 ? 'text-indigo-400' : '')}">${winner}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
     }
 
     // ---- TAB 4: Cashflow Jars & Events ----
@@ -1895,7 +2097,7 @@
       document.getElementById('btnViewYear').className = `px-2.5 py-1 rounded-lg font-medium whitespace-nowrap ${!isM ? 'bg-indigo-600 text-white' : ''}`;
       document.getElementById('dotReal').className = `w-2 h-2 rounded-full ${state.settings.realValue ? 'bg-emerald-400' : 'bg-slate-400'}`;
       document.getElementById('lblRealToggle').textContent = state.settings.realValue ? 'Sức mua thực' : 'Danh nghĩa';
-      document.getElementById('chkCompareLump').checked = !!state.settings.compareLump;
+      // Independent lump sum tab
 
       // Growth assumptions grid (ONLY for growth categories)
       const growthCats = state.categories.filter(c => c.group === 'growth');
@@ -1948,9 +2150,9 @@
       `).join('');
 
       document.getElementById('simSummaryBox').innerHTML = `
-        <div class="flex justify-between"><span style="color: var(--text-muted);">Cuối kỳ (không vốn có sẵn)</span><strong class="num-tabular">${fmtVND(endWithout)}</strong></div>
-        <div class="flex justify-between"><span style="color: var(--text-muted);">Cuối kỳ (đã áp dụng)</span><strong class="num-tabular text-emerald-400">${fmtVND(endVal)}</strong></div>
-        <div class="flex justify-between"><span style="color: var(--text-muted);">Chênh lệch</span><strong class="num-tabular text-indigo-400">${fmtVND(endVal - endWithout, true)}</strong></div>
+        <div class="flex justify-between"><span style="color: var(--text-muted);">Tài sản ròng hiện tại</span><strong class="num-tabular">${fmtVND(s0.netWorth)}</strong></div>
+        <div class="flex justify-between"><span style="color: var(--text-muted);">Dự phóng sau ${state.settings.horizonYears} năm</span><strong class="num-tabular text-emerald-400">${fmtVND(endVal)}</strong></div>
+        <div class="flex justify-between"><span style="color: var(--text-muted);">Mức tăng ròng</span><strong class="num-tabular text-indigo-400">${fmtVND(endVal - s0.netWorth, true)}</strong></div>
       `;
 
       // Ledger matrix
@@ -2058,12 +2260,7 @@
           data: sw.nw, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.14)',
           fill: true, tension: 0.25, borderWidth: 2.5, pointRadius: sw.labels.length <= 24 ? 3 : 0
         }];
-        if (state.settings.compareLump && state.lumpSum.enabled) {
-          datasets.push({
-            label: 'Trước vốn có sẵn', data: swo.nw, borderColor: '#64748b',
-            borderDash: [6, 4], fill: false, tension: 0.25, borderWidth: 2, pointRadius: 0
-          });
-        }
+        // Independent A/B comparison now lives in tab-lumpsum
         datasets.push({
           label: 'Tổng dư nợ', data: sw.debt, borderColor: '#f43f5e',
           fill: false, tension: 0.2, borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0
@@ -2078,27 +2275,54 @@
         });
       }
 
-      // Lump Sum compare chart
+      // Independent Lump Sum A vs B Charts
       const lsCv = document.getElementById('chartLumpCompare');
-      if (lsCv && currentTab === 'lumpsum') {
-        if (charts.lumpCompare) charts.lumpCompare.destroy();
-        const sw = buildSeries(window._lastSimWith);
-        const swo = buildSeries(window._lastSimWithout);
-        charts.lumpCompare = new Chart(lsCv, {
-          type: 'line',
-          data: {
-            labels: sw.labels,
-            datasets: [
-              { label: 'Sau phân bổ vốn có sẵn', data: sw.nw, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.12)', fill: true, tension: 0.25, borderWidth: 2.5 },
-              { label: 'Trước phân bổ', data: swo.nw, borderColor: '#64748b', borderDash: [6, 4], fill: false, tension: 0.25, borderWidth: 2 }
-            ]
-          },
-          options: {
-            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { labels: { color: txtC, boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtVND(c.parsed.y)}` } } },
-            scales: { x: { ticks: { color: txtC, maxTicksLimit: 12 }, grid: { display: false } }, y: { ticks: { color: txtC, callback: v => fmtShortVND(v) }, grid: { color: gridC } } }
-          }
-        });
+      const scCv = document.getElementById('chartLiquidityScatter');
+      if (currentTab === 'lumpsum' && window._lastLumpCalc) {
+        const { resA, resB, scA, scB } = window._lastLumpCalc;
+        const ptsM = [0, 3, 6, 12, 24, 36, 48, 60];
+        const ptsLbl = ['Hiện tại', '3 tháng', '6 tháng', '1 năm', '2 năm', '3 năm', '4 năm', '5 năm'];
+        if (lsCv) {
+          if (charts.lumpCompare) charts.lumpCompare.destroy();
+          charts.lumpCompare = new Chart(lsCv, {
+            type: 'line',
+            data: {
+              labels: ptsLbl,
+              datasets: [
+                { label: scA.name, data: ptsM.map(m => Math.round(resA.monthlyTotals[m] || 0)), borderColor: scA.color, backgroundColor: 'rgba(99,102,241,0.1)', fill: false, tension: 0.25, borderWidth: 2.5, pointRadius: 4 },
+                { label: scB.name, data: ptsM.map(m => Math.round(resB.monthlyTotals[m] || 0)), borderColor: scB.color, backgroundColor: 'rgba(16,185,129,0.1)', fill: false, tension: 0.25, borderWidth: 2.5, pointRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+              plugins: { legend: { labels: { color: txtC, boxWidth: 12, font: { size: 11 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmtVND(c.parsed.y)}` } } },
+              scales: { x: { ticks: { color: txtC }, grid: { display: false } }, y: { ticks: { color: txtC, callback: v => fmtShortVND(v) }, grid: { color: gridC } } }
+            }
+          });
+        }
+        if (scCv) {
+          if (charts.liquidityScatter) charts.liquidityScatter.destroy();
+          charts.liquidityScatter = new Chart(scCv, {
+            type: 'bubble',
+            data: {
+              datasets: [
+                { label: scA.name, data: [{ x: resA.liquidityScore, y: Number(resA.avgReturn.toFixed(2)), r: 12 }], backgroundColor: 'rgba(99,102,241,0.75)', borderColor: '#818cf8', borderWidth: 2 },
+                { label: scB.name, data: [{ x: resB.liquidityScore, y: Number(resB.avgReturn.toFixed(2)), r: 12 }], backgroundColor: 'rgba(16,185,129,0.75)', borderColor: '#34d399', borderWidth: 2 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: txtC, boxWidth: 10, font: { size: 11 } } },
+                tooltip: { callbacks: { label: c => `${c.dataset.label}: Thanh khoản ${c.raw.x}/100 · Lãi ${c.raw.y}%/năm` } }
+              },
+              scales: {
+                x: { min: 0, max: 110, title: { display: true, text: 'Thanh khoản (0 khóa dài → 100 rút ngay)', color: txtC, font: { size: 10 } }, ticks: { color: txtC }, grid: { color: gridC } },
+                y: { min: 0, title: { display: true, text: 'Lãi kỳ vọng (%/năm)', color: txtC, font: { size: 10 } }, ticks: { color: txtC }, grid: { color: gridC } }
+              }
+            }
+          });
+        }
       }
     }
 
@@ -2140,7 +2364,24 @@
                 <input id="m_asset_rate" type="number" step="0.1" value="${existing?.rate ?? (cat.group === 'cash' ? 0.5 : 6.5)}" class="w-full px-3 py-2 rounded-xl border num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
               </div>
             </div>
-            <div class="grid ${showCost ? 'grid-cols-2' : 'grid-cols-1'} gap-3" id="m_bal_grid">
+            <div id="m_qty_wrap" class="${(cat.id === 'stock' || cat.id === 'bond') ? 'p-3 rounded-xl subtle-box space-y-2' : 'hidden'}">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Số lượng</label>
+                  <input id="m_asset_qty" type="text" inputmode="numeric" value="${fmtMoneyInputVal(existing?.quantity ?? (cat.id === 'bond' ? 100 : 1000))}" class="money-input w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                </div>
+                <div>
+                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Giá mua TB (₫)</label>
+                  <input id="m_asset_avgp" type="text" inputmode="numeric" value="${fmtMoneyInputVal(existing?.avgBuyPrice ?? (cat.id === 'bond' ? 1000000 : 25000))}" class="money-input w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                </div>
+                <div>
+                  <label class="block text-[11px] mb-1" style="color: var(--text-muted);">Giá hiện tại (₫)</label>
+                  <input id="m_asset_curp" type="text" inputmode="numeric" value="${fmtMoneyInputVal(existing?.currentPrice ?? (cat.id === 'bond' ? 1000000 : 25000))}" class="money-input w-full px-2 py-1.5 rounded-lg border text-xs num-tabular bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
+                </div>
+              </div>
+              <div id="m_qty_preview" class="text-[11px] text-indigo-300 num-tabular"></div>
+            </div>
+            <div class="grid ${showCost ? 'grid-cols-2' : 'grid-cols-1'} gap-3 ${(cat.id === 'stock' || cat.id === 'bond') ? 'hidden' : ''}" id="m_bal_grid">
               <div>
                 <label id="m_bal_lbl" class="block text-xs font-medium mb-1">${showCost ? 'Giá trị hiện tại (VNĐ)' : (cat.group === 'cash' ? 'Số dư hiện tại (VNĐ)' : 'Số tiền gốc / Mệnh giá (VNĐ)')}</label>
                 <input id="m_asset_bal" type="text" inputmode="numeric" value="${fmtMoneyInputVal(initBal)}" class="money-input w-full px-3 py-2 rounded-xl border num-tabular font-semibold bg-white dark:bg-slate-900" style="border-color: var(--border-color);" />
@@ -2220,12 +2461,17 @@
               const cObj = getCategory(document.getElementById('m_asset_cat').value);
               const isBuf = cObj.group === 'cash' && document.getElementById('m_asset_buf').checked;
               if (isBuf) state.assets.forEach(a => { a.isBuffer = false; });
-              const bal = Math.max(0, parseNum(document.getElementById('m_asset_bal').value));
-              const cost = cObj.group === 'growth' ? Math.max(0, parseNum(document.getElementById('m_asset_cost').value)) : bal;
+              const usesQty = cObj.id === 'stock' || cObj.id === 'bond';
+              const qty = usesQty ? Math.max(0, parseNum(document.getElementById('m_asset_qty').value)) : 0;
+              const avgP = usesQty ? Math.max(0, parseNum(document.getElementById('m_asset_avgp').value)) : 0;
+              const curP = usesQty ? Math.max(0, parseNum(document.getElementById('m_asset_curp').value)) : 0;
+              const bal = usesQty ? (qty * curP) : Math.max(0, parseNum(document.getElementById('m_asset_bal').value));
+              const cost = usesQty ? (qty * avgP) : (cObj.group === 'growth' ? Math.max(0, parseNum(document.getElementById('m_asset_cost').value)) : bal);
               const payoutVal = cObj.group === 'growth' ? 'market_value' : document.getElementById('m_asset_payout').value;
               const data = {
                 id: existing ? existing.id : uid('a'),
                 name, categoryId: cObj.id, balance: bal, costBasis: cost,
+                quantity: usesQty ? qty : undefined, avgBuyPrice: usesQty ? avgP : undefined, currentPrice: usesQty ? curP : undefined,
                 rate: cObj.group === 'growth' ? 0 : parseNum(document.getElementById('m_asset_rate').value),
                 payoutType: payoutVal,
                 startDate: document.getElementById('m_asset_start')?.value || shiftDateStr(0),
@@ -2255,6 +2501,16 @@
 
       const syncPreview = () => {
         const cObj = getCategory(document.getElementById('m_asset_cat').value);
+        const usesQty = cObj.id === 'stock' || cObj.id === 'bond';
+        const qPrev = document.getElementById('m_qty_preview');
+        let effBal = parseNum(document.getElementById('m_asset_bal').value);
+        if (usesQty && qPrev) {
+          const q = parseNum(document.getElementById('m_asset_qty').value);
+          const ap = parseNum(document.getElementById('m_asset_avgp').value);
+          const cp = parseNum(document.getElementById('m_asset_curp').value);
+          effBal = q * cp;
+          qPrev.textContent = `Tổng vốn: ${fmtVND(q * ap)} · Giá trị hiện tại: ${fmtVND(effBal)}`;
+        }
         const payoutVal = document.getElementById('m_asset_payout').value;
         const matSel = document.getElementById('m_asset_mat');
         const prev = document.getElementById('m_mat_preview');
@@ -2264,12 +2520,12 @@
         const info = getAssetInterestInfo({
           categoryId: cObj.id, startDate: document.getElementById('m_asset_start').value,
           maturityDate: document.getElementById('m_asset_matdate').value,
-          balance: parseNum(document.getElementById('m_asset_bal').value),
+          balance: effBal,
           rate: parseNum(document.getElementById('m_asset_rate').value),
           payoutType: payoutVal
         });
         if (!info) return;
-        prev.textContent = `Tổng ${info.totalDays} ngày · Còn ${info.daysLeft} ngày · ${info.isUpfront ? 'Lãi đầu kỳ' : 'Lãi dự kiến cả kỳ'}: +${fmtVND(info.totalProjectedInterest)}`;
+        prev.textContent = `Tổng ${info.totalDays} ngày · ${info.daysLeft >= 0 ? 'Còn ' + info.daysLeft + ' ngày' : 'Đã quá ngày đáo hạn'} · ${info.isUpfront ? 'Lãi đầu kỳ' : 'Lãi dự kiến cả kỳ'}: +${fmtVND(info.totalProjectedInterest)}`;
       };
 
       document.getElementById('m_asset_cat').addEventListener('change', (e) => {
@@ -2281,7 +2537,9 @@
         document.getElementById('m_rate_wrap').className = isG ? 'hidden' : '';
         document.getElementById('m_payout_wrap').className = isG ? 'hidden' : '';
         document.getElementById('m_cost_wrap').className = isG ? '' : 'hidden';
-        document.getElementById('m_bal_grid').className = `grid ${isG ? 'grid-cols-2' : 'grid-cols-1'} gap-3`;
+        const usesQ = cObj.id === 'stock' || cObj.id === 'bond';
+        document.getElementById('m_qty_wrap').className = usesQ ? 'p-3 rounded-xl subtle-box space-y-2' : 'hidden';
+        document.getElementById('m_bal_grid').className = usesQ ? 'hidden' : `grid ${isG ? 'grid-cols-2' : 'grid-cols-1'} gap-3`;
         document.getElementById('m_bal_lbl').textContent = isG ? 'Giá trị hiện tại (VNĐ)' : (isCash ? 'Số dư hiện tại (VNĐ)' : 'Số tiền gốc / Mệnh giá (VNĐ)');
         document.getElementById('m_term_wrap').className = isTerm ? 'space-y-2.5 p-3 rounded-xl subtle-box' : 'hidden';
         document.getElementById('m_bond_wrap').className = isBond ? 'p-3 rounded-xl subtle-box space-y-2.5' : 'hidden';
@@ -2291,7 +2549,7 @@
         document.getElementById('m_asset_mat').options[0].text = isBond ? 'Giả định tự mua tiếp kỳ mới' : 'Tự tái tục kỳ mới';
         syncPreview();
       });
-      ['m_asset_payout', 'm_asset_start', 'm_asset_matdate', 'm_asset_bal', 'm_asset_rate'].forEach(id => {
+      ['m_asset_payout', 'm_asset_start', 'm_asset_matdate', 'm_asset_bal', 'm_asset_rate', 'm_asset_qty', 'm_asset_avgp', 'm_asset_curp'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', syncPreview);
         document.getElementById(id)?.addEventListener('change', syncPreview);
       });
@@ -2590,6 +2848,27 @@
         assetFilterCat = btn.dataset.filterCat; renderPortfolio(window._lastSimWith); refreshIcons();
       });
       document.getElementById('tab-portfolio').addEventListener('click', e => {
+        const sa = e.target.closest('[data-settle-asset]');
+        if (sa) {
+          const aid = sa.dataset.settleAsset;
+          const asset = state.assets.find(a => a.id === aid);
+          const info = asset ? getAssetInterestInfo(asset) : null;
+          if (asset && info) {
+            const totalBack = info.isUpfront ? (Number(asset.balance) || 0) : info.totalAtMaturity;
+            const bufId = getCashBufferAssetId();
+            let buf = state.assets.find(a => a.id === bufId);
+            if (!buf) {
+              buf = { id: uid('a'), name: 'Tiền mặt chính', categoryId: 'cash', balance: 0, costBasis: 0, rate: 0.5, payoutType: 'compound_monthly', isBuffer: true, note: 'Tự tạo khi tất toán đáo hạn' };
+              state.assets.push(buf);
+            }
+            buf.balance = (Number(buf.balance) || 0) + totalBack;
+            buf.costBasis = buf.balance;
+            state.assets = state.assets.filter(a => a.id !== aid);
+            saveState(); renderAll();
+            showToast(`Đã chuyển ${fmtVND(totalBack)} vào "${buf.name}".`);
+          }
+          return;
+        }
         const ea = e.target.closest('[data-edit-asset]'); if (ea) { openAssetModal(ea.dataset.editAsset); return; }
         const da = e.target.closest('[data-del-asset]');
         if (da) {
@@ -2623,40 +2902,55 @@
         renderMaturityTab();
       });
 
-      // Lump Sum
-      document.getElementById('chkApplyLump').addEventListener('change', e => { state.lumpSum.enabled = e.target.checked; saveState(); renderAll(); });
-      document.getElementById('inpLumpTotal').addEventListener('change', e => { state.lumpSum.totalAmount = Math.max(0, parseNum(e.target.value)); saveState(); renderAll(); });
+      // Lump Sum independent A vs B handlers
+      document.getElementById('inpLumpTotal').addEventListener('change', e => { ensureLumpScenarios(); state.lumpSum.totalAmount = Math.max(0, parseNum(e.target.value)); saveState(); renderAll(); });
       document.getElementById('inpLumpTotal').addEventListener('blur', e => { e.target.value = fmtMoneyInputVal(state.lumpSum.totalAmount); });
-      document.getElementById('selLumpSource').addEventListener('change', e => { state.lumpSum.source = e.target.value; saveState(); renderAll(); });
-      document.getElementById('selLumpSourceAsset').addEventListener('change', e => { state.lumpSum.sourceAssetId = e.target.value; saveState(); renderAll(); });
-      document.getElementById('btnAddLumpItem').addEventListener('click', () => {
-        const rem = Math.max(0, (Number(state.lumpSum.totalAmount) || 0) - state.lumpSum.items.reduce((s, i) => s + (Number(i.amount) || 0), 0));
-        state.lumpSum.items.push({ id: uid('ls'), targetType: 'asset', targetId: state.assets[0]?.id || '', amount: rem > 0 ? rem : 10000000, mode: 'once', startMonth: 1, dcaMonths: 3 });
-        saveState(); renderAll();
-      });
-      document.getElementById('lumpItemsContainer').addEventListener('change', e => {
-        const id = e.target.dataset.lsId, field = e.target.dataset.lsField;
-        const item = state.lumpSum.items.find(i => i.id === id);
-        if (!item) return;
-        const total = Math.max(0, Number(state.lumpSum.totalAmount) || 0);
-        if (field === 'targetType') { item.targetType = e.target.value; item.targetId = e.target.value === 'debt' ? (state.debts[0]?.id || '') : (state.assets[0]?.id || ''); }
-        else if (field === 'targetId') {
-          if (e.target.value === '__new_asset__') {
-            openAssetModal(null, newId => { item.targetId = newId; saveState(); renderAll(); }, { defaultBalance: 0 });
-            return;
-          }
-          item.targetId = e.target.value;
+      document.getElementById('inpLumpWaitRate').addEventListener('change', e => { ensureLumpScenarios(); state.lumpSum.waitCashRate = Math.max(0, parseNum(e.target.value)); saveState(); renderAll(); });
+      document.getElementById('scenariosGrid').addEventListener('click', e => {
+        const addBtn = e.target.closest('[data-sc-add]');
+        if (addBtn) {
+          ensureLumpScenarios();
+          const sc = state.lumpSum.scenarios[Number(addBtn.dataset.scAdd)];
+          const allocated = sc.items.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+          const rem = Math.max(0, (Number(state.lumpSum.totalAmount) || 0) - allocated);
+          sc.items.push({ id: uid('si'), categoryId: state.categories[0]?.id || 'gold', label: '', amount: rem > 0 ? rem : 10000000, rate: 6.5, lockMonths: 0, mode: 'once', dcaMonths: 4 });
+          saveState(); renderAll(); return;
         }
-        else if (field === 'amount') item.amount = Math.max(0, parseNum(e.target.value));
-        else if (field === 'percent') item.amount = Math.round(total * Math.max(0, Math.min(100, parseNum(e.target.value))) / 100);
-        else if (field === 'mode') item.mode = e.target.value;
-        else if (field === 'startMonth') item.startMonth = Math.max(1, parseNum(e.target.value));
-        else if (field === 'dcaMonths') item.dcaMonths = Math.max(2, parseNum(e.target.value));
-        saveState(); renderAll();
+        const delBtn = e.target.closest('[data-sc-del]');
+        if (delBtn) {
+          ensureLumpScenarios();
+          const sc = state.lumpSum.scenarios[Number(delBtn.dataset.scDel)];
+          sc.items = sc.items.filter(i => i.id !== delBtn.dataset.itId);
+          saveState(); renderAll();
+        }
       });
-      document.getElementById('lumpItemsContainer').addEventListener('click', e => {
-        const del = e.target.closest('[data-del-ls]');
-        if (del) { state.lumpSum.items = state.lumpSum.items.filter(i => i.id !== del.dataset.delLs); saveState(); renderAll(); }
+      document.getElementById('scenariosGrid').addEventListener('change', e => {
+        ensureLumpScenarios();
+        if (e.target.dataset.scName !== undefined) {
+          const sc = state.lumpSum.scenarios[Number(e.target.dataset.scName)];
+          if (sc) { sc.name = e.target.value.trim() || 'Kịch bản'; saveState(); renderAll(); }
+          return;
+        }
+        const sIdx = e.target.dataset.scIdx, itId = e.target.dataset.itId, field = e.target.dataset.itField;
+        if (sIdx === undefined || !itId || !field) return;
+        const sc = state.lumpSum.scenarios[Number(sIdx)];
+        const it = sc?.items.find(x => x.id === itId);
+        if (!it) return;
+        const totalX = Math.max(0, Number(state.lumpSum.totalAmount) || 0);
+        if (field === 'categoryId') {
+          if (e.target.value === '__new_cat__') { openCategoriesModal(); return; }
+          it.categoryId = e.target.value;
+          const catObj = getCategory(it.categoryId);
+          if (catObj.group === 'growth') it.lockMonths = 0;
+          else if (catObj.group === 'term_deposit') it.lockMonths = 6;
+          else if (catObj.group === 'bond') it.lockMonths = 12;
+        } else if (field === 'amount') it.amount = Math.max(0, parseNum(e.target.value));
+        else if (field === 'percent') it.amount = Math.round(totalX * Math.max(0, Math.min(100, parseNum(e.target.value))) / 100);
+        else if (field === 'rate') it.rate = parseNum(e.target.value);
+        else if (field === 'lockMonths') it.lockMonths = Math.max(0, parseNum(e.target.value));
+        else if (field === 'mode') it.mode = e.target.value;
+        else if (field === 'dcaMonths') it.dcaMonths = Math.max(2, parseNum(e.target.value));
+        saveState(); renderAll();
       });
 
       // Cashflow
@@ -2707,7 +3001,7 @@
       document.getElementById('btnViewMonth').addEventListener('click', () => { state.settings.viewMode = 'month'; saveState(); renderAll(); });
       document.getElementById('btnViewYear').addEventListener('click', () => { state.settings.viewMode = 'year'; saveState(); renderAll(); });
       document.getElementById('btnToggleReal').addEventListener('click', () => { state.settings.realValue = !state.settings.realValue; saveState(); renderAll(); });
-      document.getElementById('chkCompareLump').addEventListener('change', e => { state.settings.compareLump = e.target.checked; saveState(); renderAllCharts(); });
+      // Removed obsolete chkCompareLump listener
       document.getElementById('chkOnlyDeficit').addEventListener('change', () => renderSimulationTab(window._lastSimWith, window._lastSimWithout));
       document.getElementById('growthAssumptionsGrid').addEventListener('change', e => {
         const cid = e.target.dataset.growthCat; if (!cid) return;
