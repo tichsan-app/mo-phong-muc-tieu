@@ -2875,7 +2875,6 @@
           const aid = da.dataset.delAsset;
           state.assets = state.assets.filter(a => a.id !== aid);
           state.jars.forEach(j => { if (j.linkedAssetId === aid) j.linkedAssetId = ''; });
-          state.lumpSum.items = state.lumpSum.items.filter(i => !(i.targetType === 'asset' && i.targetId === aid));
           saveState(); renderAll(); showToast('Đã xóa tài sản.'); return;
         }
         const ed = e.target.closest('[data-edit-debt]'); if (ed) { openDebtModal(ed.dataset.editDebt); return; }
@@ -2883,7 +2882,6 @@
         if (dd) {
           const did = dd.dataset.delDebt;
           state.debts = state.debts.filter(d => d.id !== did);
-          state.lumpSum.items = state.lumpSum.items.filter(i => !(i.targetType === 'debt' && i.targetId === did));
           saveState(); renderAll(); showToast('Đã xóa khoản nợ.');
         }
       });
